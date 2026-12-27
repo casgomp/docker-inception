@@ -7,7 +7,10 @@ RUN apk add --no-cache \
 	php83-fpm \
 	php83-mysqli \
 	php83-phar \
-	php83-mbstring && \
+	php83-mbstring \
+	php83-zip \
+	php83-tokenizer \
+	mariadb-client && \
 	wget -O /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar && \
 	chmod u+x /usr/local/bin/wp
 

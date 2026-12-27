@@ -11,7 +11,7 @@ if [ ! -d /var/lib/mysql/mysql ]; then
 	mariadb-install-db \
 	--user=mysql \
 	--datadir=/var/lib/mysql \
-	--skip-test-db \
+	--skip-test-db
 
 	DB_PASSWORD=$(cat /run/secrets/db_password)
 	DB_ROOT_PASSWORD=$(cat /run/secrets/db_root_password)
