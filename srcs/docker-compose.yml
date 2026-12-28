@@ -1,21 +1,80 @@
 services:
   nginx:
-      build: .
+      build: requirements/nginx
+      image: nginx
+      container_name: nginx
+      restart: unless-stopped
+      networks:
+        - inception
+      volumes:
+        - wp_volume:/var/www/html
+      depends_on:
+        wordpress:
+          condition: service_started
+          restart: true
       ports:
         - 443:443
-      volumes:
 
   wordpress:
+    build: requirements/wordpress
+    image: wordpress
+    container_name: wordpress
+    restart: unless-stopped
+    networks:
+      - inception
+    volumes:
+        - wp_volume:/var/www/html
+    env_file:
+        - ./.env
+    secrets:
+      - db_password
+      - wp_admin_password
+      - wp_user_password
+    depends_on:
+        mariadb:
+          condition: service_started
+          restart: true
+
+  mariadb:
+    build: requirements/mariadb
+    image: mariadb
+    container_name: mariadb
+    restart: unless-stopped
+    networks: 
+      - inception
+    volumes:
+      - db_volume:/var/lib/mysql
+    env_file:
+      - ./.env
     secrets:
       - db_password
       - db_root_password
 
-  mariadb:
+networks:
+  inception:
+
+volumes:
+  wp_volume:
+    driver: local
+    driver_opts:
+      type:  none
+      o: bind
+      device: /home/pecastro/data/wordpress
+  db_volume:
+    driver: local
+    driver_opts:
+      type:  none
+      o: bind
+      device: /home/pecastro/data/mariadb
 
 secrets:
   db_password:
     file: ../secrets/db_password.txt
   db_root_password:
     file: ../secrets/db_root_password.txt
+  wp_admin_password:
+    file: ../secrets/wp_admin_password.txt
+  wp_user_password:
+    file: ../secrets/wp_user_password.txt
 
 
