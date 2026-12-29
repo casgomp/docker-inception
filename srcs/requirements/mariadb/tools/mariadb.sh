@@ -27,7 +27,11 @@ if [ ! -d /var/lib/mysql/mysql ]; then
 	chmod 600 /tmp/setup.sql
 	chown mysql:mysql /tmp/setup.sql
 	init_option="--init-file=/tmp/setup.sql"
-
+	(
+		until mariadb-admin ping --silent 2>/dev/null; do
+			sleep 1
+		done
+		rm -f /tmp/setup.sql
+	) &
 fi
-
 exec mariadbd --user=mysql $init_option
