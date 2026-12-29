@@ -44,8 +44,9 @@ services:
       - inception
     volumes:
       - db_volume:/var/lib/mysql
-    env_file:
-      - ./.env
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
     secrets:
       - db_password
       - db_root_password
