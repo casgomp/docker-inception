@@ -51,6 +51,16 @@ services:
       - db_password
       - db_root_password
 
+  static:
+    build: requirements/static
+    image: static
+    container_name: static
+    restart: unless-stopped
+    networks: 
+      - inception
+    ports:
+      - 8080:8080
+
 networks:
   inception:
 

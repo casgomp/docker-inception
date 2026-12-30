@@ -1,0 +1,44 @@
+body {
+    background-size: cover;
+    background-position: center;
+}
+
+.counter {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    text-align: center;
+    z-index: 10;
+}
+
+.counter button {
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+	background: #8fb3ff;
+    color: white;
+    cursor: pointer;
+}
+
+.counter p {
+    margin-top: 0.3rem;
+}
+
+.buildings {
+	display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    width: 100%;
+    gap: 0;
+	position: fixed; bottom: 0; left: 0;
+}
+
+.buildings img {
+    display: block;
+    width: auto;
+}
+
+#modern     { height: 90vh; }
+#cottage    { height: 35vh; }
+#wood       { height: 30vh; }
+#mud        { height: 25vh; }
+#neoclassic { height: 40vh; }

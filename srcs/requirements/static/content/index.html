@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>42 Inception Static</title>
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<div class="counter">
+		<button id="click-button">Click me</button>
+		<p>Number of clicks = <span id="click-count">0</span></p>
+	</div>
+	<div class="buildings">
+        <img id="modern" src="img/modern-building.png" alt="Modern Building">
+		<img id="cottage" src="img/cottage-house.png" alt="Cottage house">
+		<img id="wood" src="img/old-wood-house.png" alt="Old wooden house">
+		<img id="mud" src="img/old-mud-house.png" alt="Old mud house">
+		<img id="neoclassic" src="img/old-neoclassic-building.png" alt="Old neoclassic building">
+    </div>
+	<script>
+		let clicks = 0;
+		const button = document.getElementById("click-button");
+		const count = document.getElementById("click-count");
+		button.addEventListener("click", () => {
+			clicks++;
+			count.textContent = clicks;
+		});
+	</script>
+</body>
+</html>
