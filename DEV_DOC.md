@@ -26,22 +26,15 @@ cd inception
 
 ### Configuration files
 
-Two things are deliberately **not in Git**, because they contain credentials. Create them by hand.
+Two things are deliberately **not in Git**, because they are personal to each machine or contain credentials. Create them by hand.
 
-**1. `srcs/.env`** holds the non-secret settings:
+**1. `srcs/.env`** holds the non-secret settings: domain, database name, usernames and emails. Create it from the committed template, then fill in your own values:
 
-```
-DOMAIN_NAME=pecastro.42.fr
-MYSQL_DATABASE=wordpress
-MYSQL_USER=wpuser
-WP_TITLE=Inception
-WP_ADMIN_USER=pecastro
-WP_ADMIN_EMAIL=pecastro@student.42berlin.com
-WP_USER=someone
-WP_USER_EMAIL=someone@example.com
+```bash
+cp srcs/.env.example srcs/.env
 ```
 
-The admin username must not contain `admin` or `administrator`.
+`srcs/.env.example` lists every variable the stack needs, with placeholder values. The admin username must not contain `admin` or `administrator`.
 
 **2. `secrets/`**, at the root of the repository, holds one password per file. Each file contains **only the password**, with no `KEY=` prefix:
 

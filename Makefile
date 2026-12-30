@@ -26,5 +26,7 @@ fclean:
 
 re: fclean all
 
+logs:
+	$(COMPOSE) logs -f
 
-.PHONY: all up stop start down clean fclean re
+.PHONY: all up stop start down clean fclean re logs
