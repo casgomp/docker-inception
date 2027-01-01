@@ -4,13 +4,14 @@ This guide is for someone who uses or administers the stack. For setting it up f
 
 ## What the stack provides
 
-The stack runs a **WordPress website** at `https://pecastro.42.fr`, with three services, each in its own container:
+The stack runs a **WordPress website** at `https://pecastro.42.fr`, with three services, each in its own container, plus a bonus static website:
 
 | Service | What it does | Reachable from outside? |
 |---|---|---|
 | **nginx** | The web server and the only entry point. Serves the site over HTTPS (TLSv1.2/1.3) on port 443. | Yes, port 443 only |
 | **wordpress** | WordPress with php-fpm. Runs the website's PHP code. | No |
 | **mariadb** | The database that stores the posts, pages, users and settings. | No |
+| **static** (bonus) | A small static showcase website, served by BusyBox `httpd`. | Yes, port 8080 only |
 
 The website's files and the database are kept in `/home/pecastro/data`, so the content stays when the containers are stopped or removed.
 
@@ -35,6 +36,7 @@ On the very first start, WordPress downloads and installs itself, which takes ab
 
 - **Website:** `https://pecastro.42.fr`
 - **Admin panel:** `https://pecastro.42.fr/wp-admin` (or `https://pecastro.42.fr/wp-login.php`)
+- **Static website (bonus):** `http://pecastro.42.fr:8080`, plain HTTP, so no certificate warning
 
 The certificate is self-signed, so the browser warns that the connection isn't private the first time. Accept the warning (usually under "Advanced") to continue.
 
@@ -70,7 +72,7 @@ Keep the files in `secrets/` private, and never commit them.
 ```bash
 docker ps
 ```
-You should see `nginx`, `wordpress` and `mariadb` with the status **Up**. Only `nginx` shows a published port, `0.0.0.0:443->443/tcp`.
+You should see `nginx`, `wordpress`, `mariadb` and `static` with the status **Up**. Only `nginx` (`0.0.0.0:443->443/tcp`) and the bonus `static` (`0.0.0.0:8080->8080/tcp`) show a published port.
 
 **2. Do the logs look healthy?**
 ```bash
@@ -93,5 +95,11 @@ curl -k -I https://pecastro.42.fr
 docker exec mariadb mariadb-admin ping
 ```
 The output should contain `mysqld is alive`.
+
+**5. Does the static site answer?**
+```bash
+curl -I http://pecastro.42.fr:8080
+```
+`HTTP/1.1 200 OK` means the bonus container serves its files.
 
 If a container crashes, Docker restarts it automatically. If something stays broken, `make down` followed by `make` restarts the stack without losing any data.

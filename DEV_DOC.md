@@ -73,13 +73,15 @@ make
 `make` does two things:
 
 1. Creates `/home/pecastro/data/wordpress` and `/home/pecastro/data/mariadb` if they don't exist. The named volumes need these folders.
-2. Runs `docker compose -f srcs/docker-compose.yml up --build -d`, which builds the three images and starts the containers in the background. `--build` rebuilds the images on every run, so a changed Dockerfile, script or config file is always included. The build cache keeps this fast when nothing changed.
+2. Runs `docker compose -f srcs/docker-compose.yml up --build -d`, which builds the images and starts the containers in the background. `--build` rebuilds the images on every run, so a changed Dockerfile, script or config file is always included. The build cache keeps this fast when nothing changed.
 
 On a fresh install, the containers start in this order (`depends_on`):
 
 1. **mariadb** initializes the data folder, runs the setup SQL (database, user, root password) once, and starts `mariadbd`.
 2. **wordpress** waits until MariaDB answers, installs WordPress with WP-CLI if `wp-config.php` doesn't exist yet, and starts `php-fpm83`.
 3. **nginx** creates its self-signed certificate and starts NGINX on port 443.
+
+The bonus **static** container doesn't depend on the others: it starts right away and serves its files on port 8080.
 
 ### Makefile targets
 
@@ -124,6 +126,9 @@ docker exec -it mariadb mariadb -u wpuser -p wordpress
 # Check that only TLS 1.2 and 1.3 are accepted
 openssl s_client -connect pecastro.42.fr:443 -tls1_2
 openssl s_client -connect pecastro.42.fr:443 -tls1_3
+
+# Bonus static site
+curl -I http://pecastro.42.fr:8080
 ```
 
 **Network and volumes**
@@ -148,6 +153,8 @@ The stack uses two **Docker named volumes**, declared in `srcs/docker-compose.ym
 |---|---|---|---|
 | `wp_volume` | `/var/www/html` in **wordpress** and **nginx** | WordPress's files: core, themes, plugins, uploads, `wp-config.php` | `/home/pecastro/data/wordpress` |
 | `db_volume` | `/var/lib/mysql` in **mariadb** | the database files | `/home/pecastro/data/mariadb` |
+
+The bonus **static** container has no volume: its files are copied into its image at build time, so changing the site means rebuilding the image (`make`).
 
 Compose prefixes the names with the project name, so `docker volume ls` shows them as `srcs_wp_volume` and `srcs_db_volume`.
 

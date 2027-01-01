@@ -12,7 +12,9 @@ The stack serves a **WordPress** website at `https://pecastro.42.fr`:
 - **WordPress + php-fpm** runs the PHP code. NGINX sends `.php` requests to it over FastCGI on port 9000.
 - **MariaDB** stores the WordPress database. Only WordPress talks to it, on port 3306.
 
-The three containers share a private Docker network, and two named volumes keep the website files and the database on the host in `/home/pecastro/data`, so the data survives when the containers are removed.
+**Bonus:** a fourth container, **static**, serves a small static showcase website (HTML, CSS and a little JavaScript, no PHP) at `http://pecastro.42.fr:8080`.
+
+The containers share a private Docker network, and two named volumes keep the website files and the database on the host in `/home/pecastro/data`, so the data survives when the containers are removed.
 
 ## Instructions
 
@@ -51,7 +53,7 @@ All the Makefile targets are described in [USER_DOC.md](USER_DOC.md) and [DEV_DO
 
 ### How Docker is used
 
-Each service has its own folder in `srcs/requirements/` with a `Dockerfile`, a `conf/` folder for configuration files and a `tools/` folder for its entrypoint script. `srcs/docker-compose.yml` builds the three images (each image has the same name as its service), connects them to one network, mounts the volumes and secrets, and sets the restart policy. The `Makefile` at the root drives Docker Compose.
+Each service has its own folder in `srcs/requirements/` with a `Dockerfile`, a `conf/` folder for configuration files and a `tools/` folder for its entrypoint script. `srcs/docker-compose.yml` builds the images (each image has the same name as its service), connects them to one network, mounts the volumes and secrets, and sets the restart policy. The `Makefile` at the root drives Docker Compose.
 
 ```
 .
@@ -63,7 +65,8 @@ Each service has its own folder in `srcs/requirements/` with a `Dockerfile`, a `
     └── requirements/
         ├── mariadb/    Dockerfile, conf/mariadb-server.cnf, tools/mariadb.sh
         ├── nginx/      Dockerfile, conf/nginx.conf, tools/nginx.sh
-        └── wordpress/  Dockerfile, conf/www.conf, tools/wordpress.sh
+        ├── wordpress/  Dockerfile, conf/www.conf, tools/wordpress.sh
+        └── static/     Dockerfile, site/ (index.html, style.css, images)   [bonus]
 ```
 
 ### Main design choices
@@ -75,6 +78,15 @@ Each service has its own folder in `srcs/requirements/` with a `Dockerfile`, a `
 - **Passwords as Docker secrets, everything else in `.env`.** Compose mounts each secret as a file in `/run/secrets/`, and the scripts read them from there. Each service only receives the environment variables and secrets it needs.
 - **Two WordPress users:** an administrator (`pecastro`, whose name doesn't contain "admin") and an author.
 
+### Bonus: static website
+
+The bonus service **static** is a showcase page for a fictional space traveler, written in HTML and CSS with a little JavaScript (PHP is excluded by the subject).
+
+- **Served by BusyBox `httpd`** from Alpine's small `busybox-extras` package. It is much smaller than a full web server, needs no configuration file, and is started directly from the Dockerfile's `ENTRYPOINT` in the foreground (`-f`), so it is PID 1.
+- **The site's files are copied into the image** at build time. Static files don't change while the container runs, so they need no volume. Changing the site means rebuilding the image, which `make` does.
+- **Its own port, 8080**, published as `8080:8080` (the subject allows extra ports for bonuses). It is plain HTTP: it serves public static files, and NGINX stays the only entry point to WordPress. Host port 80 stays closed.
+- **A click counter** shows that a static site can still be interactive: the count lives in a JavaScript variable in the visitor's browser, so a reload starts it from 0 again. Nothing is stored on the server, which only ever sends the same files.
+
 ### Virtual Machines vs Docker
 
 A **virtual machine** emulates a whole computer. It runs its own operating system with its own kernel on top of a hypervisor, so it is strongly isolated, but it is heavy: it needs gigabytes of disk and memory, and it takes time to boot. A **Docker container** is an isolated process on the host. It shares the host's kernel and gets its isolation from Linux namespaces and cgroups, so it starts in about a second and the image only holds what the service needs. The trade-off is weaker isolation, since all containers share one kernel. In this project both are used: the project runs inside a VM, and the services run as containers inside it.
@@ -85,7 +97,7 @@ A **virtual machine** emulates a whole computer. It runs its own operating syste
 
 ### Docker Network vs Host Network
 
-With the **host network**, a container shares the host's network stack directly: every port it opens is open on the host, and there is no isolation between containers and the host. A **Docker bridge network**, like the `inception` network used here, gives the containers a private network of their own. They reach each other by service name (`mariadb`, `wordpress`) through Docker's internal DNS, and nothing is reachable from outside unless a port is published. Here only NGINX publishes a port, `443`, so MariaDB and php-fpm can't be reached from outside the stack.
+With the **host network**, a container shares the host's network stack directly: every port it opens is open on the host, and there is no isolation between containers and the host. A **Docker bridge network**, like the `inception` network used here, gives the containers a private network of their own. They reach each other by service name (`mariadb`, `wordpress`) through Docker's internal DNS, and nothing is reachable from outside unless a port is published. In the mandatory part only NGINX publishes a port, `443`, so MariaDB and php-fpm can't be reached from outside the stack. The bonus static site publishes its own port, `8080`.
 
 ### Docker Volumes vs Bind Mounts
 
